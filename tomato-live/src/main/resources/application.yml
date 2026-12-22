@@ -8,6 +8,8 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/tomato}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:Nikhil@86}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
   jpa:
     hibernate:
       ddl-auto: validate
@@ -39,11 +41,16 @@ management:
       exposure:
         include: health
 
-# App-level settings used in later phases
 app:
   jwt:
     secret: ${JWT_SECRET:F0nhDitFJ4IvmF1t4OiBK43fU0A2hHEC4/CvubidEwI=}
     expiry-minutes: 720
+  admin:
+    email: ${ADMIN_EMAIL:admin@tomato.local}
+    password: ${ADMIN_PASSWORD:admin12345}
+  orders:
+    # set REQUIRE_PAYMENT=false while testing before Phase 3
+    require-payment: ${REQUIRE_PAYMENT:true}
   eval:
     enabled: ${EVAL_ENABLED:true}
   payments:

@@ -14,6 +14,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+
+
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -74,6 +79,23 @@ public class GlobalExceptionHandler {
         log.error("Unhandled error on {} {}", req.getMethod(), req.getRequestURI(), ex);
         return build(ErrorCode.INTERNAL_ERROR, "Something went wrong", null, req);
     }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError> handleDenied(AccessDeniedException ex, HttpServletRequest req) {
+        return build(ErrorCode.FORBIDDEN, "You do not have permission to do this", null, req);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiError> handleAuth(AuthenticationException ex, HttpServletRequest req) {
+        return build(ErrorCode.UNAUTHORIZED, "Authentication required", null, req);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
+        return build(ErrorCode.CONFLICT, "Request conflicts with existing data", null, req);
+    }
+
+
 
     private ResponseEntity<ApiError> build(ErrorCode code, String message,
                                            Map<String, String> details, HttpServletRequest req) {
