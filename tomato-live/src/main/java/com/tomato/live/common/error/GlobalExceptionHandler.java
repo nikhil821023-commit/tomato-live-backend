@@ -17,7 +17,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
-
+import org.springframework.http.MediaType;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 
 
 import java.util.LinkedHashMap;
@@ -96,10 +97,17 @@ public class GlobalExceptionHandler {
     }
 
 
-
     private ResponseEntity<ApiError> build(ErrorCode code, String message,
                                            Map<String, String> details, HttpServletRequest req) {
         return ResponseEntity.status(code.status())
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(ApiError.of(code, message, details, req.getRequestURI()));
+    }
+
+
+
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleClientGone(AsyncRequestNotUsableException ex) {
+        // the client disconnected mid-stream; there is nobody left to send an error to
     }
 }
