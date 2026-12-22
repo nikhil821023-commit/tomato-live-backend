@@ -70,3 +70,18 @@ app:
     handover-seconds: 120
     stream-timeout-minutes: 60
     heartbeat-ms: 15000
+  support:
+    llm:
+      api-key: ${ANTHROPIC_API_KEY:}        # empty = rules-only mode
+      base-url: https://api.anthropic.com
+      model: ${SUPPORT_MODEL:claude-haiku-5-5}
+      max-tokens: 500
+      timeout-seconds: 20
+      max-tool-rounds: 4
+    delay: # seconds; each stage has its own limit
+      sla-seconds: ${DELAY_SLA_SECONDS:2700}
+      payment-seconds: ${DELAY_PAYMENT_SECONDS:300}
+      preparation-seconds: ${DELAY_PREPARATION_SECONDS:1200}
+      assignment-seconds: ${DELAY_ASSIGNMENT_SECONDS:180}
+      pickup-seconds: ${DELAY_PICKUP_SECONDS:600}
+      transit-seconds: ${DELAY_TRANSIT_SECONDS:1500}
