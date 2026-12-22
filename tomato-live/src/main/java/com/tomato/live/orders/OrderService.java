@@ -145,6 +145,12 @@ public class OrderService {
         OrderStatus from = order.getStatus();
         OrderStatus to = req.status();
 
+        if (from == OrderStatus.ACCEPTED && to == OrderStatus.ACCEPTED
+                && OrderStateMachine.roleMayTarget(actor.role(), to)) {
+            return order;
+        }
+
+
         if (!OrderStateMachine.isLegal(from, to)) {
             throw new ApiException(ErrorCode.ILLEGAL_TRANSITION,
                     "Cannot move order from " + from + " to " + to);
