@@ -33,6 +33,11 @@ public class User {
 
     private Instant createdAt;
 
+    private int capacity = 2;
+
+    @Column(updatable = false)
+    private int activeLoad;
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) createdAt = Instant.now();
