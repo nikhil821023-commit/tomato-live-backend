@@ -1,0 +1,56 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: tomato-live
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tomato}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:Nikhil@86}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # for hosted Redis (Upstash, Redis Cloud), also set:
+      # password: ${REDIS_PASSWORD:}
+      # ssl.enabled: ${REDIS_SSL:false}
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+# App-level settings used in later phases
+app:
+  jwt:
+    secret: ${JWT_SECRET:F0nhDitFJ4IvmF1t4OiBK43fU0A2hHEC4/CvubidEwI=}
+    expiry-minutes: 720
+  eval:
+    enabled: ${EVAL_ENABLED:true}
+  payments:
+    webhook-secret: ${WEBHOOK_SECRET:whsec_aiopen_r2_test}
+    tolerance-seconds: 300
+  dispatch:
+    radius-km: 5
+    offer-ttl-seconds: 30
+  location:
+    offline-after-seconds: 60
