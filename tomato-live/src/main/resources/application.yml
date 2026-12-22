@@ -59,5 +59,8 @@ app:
   dispatch:
     radius-km: 5
     offer-ttl-seconds: 30
+    workers: 4                  # 0 disables the worker threads (useful in tests)
+    candidate-limit: 25
+    reconcile-interval-ms: 3000
   location:
     offline-after-seconds: 60
