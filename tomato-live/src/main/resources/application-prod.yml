@@ -1,0 +1,10 @@
+spring:
+  data:
+    redis:
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:true}
+
+app:
+  eval:
+    enabled: ${EVAL_ENABLED:true}

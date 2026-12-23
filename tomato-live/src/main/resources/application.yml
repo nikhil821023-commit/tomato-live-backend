@@ -8,6 +8,8 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/tomato}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:Nikhil@86}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:30}
   jackson:
     property-naming-strategy: SNAKE_CASE
   jpa:

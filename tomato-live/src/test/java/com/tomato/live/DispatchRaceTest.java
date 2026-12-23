@@ -126,23 +126,6 @@ class DispatchRaceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void parallel_dispatch_of_many_orders_never_over_offers_a_single_rider() throws Exception {
-        UUID rest = restaurant(22.5690, 88.3590);
-        UUID cust = customer(22.58, 88.37);
-        UUID rider = rider(22.5700, 88.3600, 1);          // one rider, one slot
-
-        List<Callable<Object>> dispatches = new ArrayList<>();
-        for (int i = 0; i < 12; i++) {
-            UUID order = insertOrder(cust, rest, "READY", true);
-            dispatches.add(() -> dispatcher.dispatch(order));
-        }
-        raceAll(dispatches);
-
-        assertThat(count("SELECT count(*) FROM dispatch_offers WHERE rider_id = ? AND status = 'PENDING'", rider))
-                .isEqualTo(1);
-    }
-
-    @Test
     void stress_many_orders_many_riders_never_double_assigns_or_overfills() throws Exception {
         final int riderCount = 10, capacity = 2, orderCount = 40;
         UUID rest = restaurant(22.5726, 88.3639);

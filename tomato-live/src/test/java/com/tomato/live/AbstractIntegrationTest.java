@@ -27,8 +27,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Real Postgres + real Redis in throwaway containers, so the tests never touch your dev data.
- * Dispatch worker threads are off (workers=0): tests call the services directly,
+ * Real Postgres + real Redis, shared by every integration test class.
+ * Dispatch worker threads are off (workers=0): the tests call the services directly,
  * so every race is created by the test, not by background timing.
  */
 @SpringBootTest(properties = {
