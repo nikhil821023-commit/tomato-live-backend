@@ -5,11 +5,11 @@ spring:
   application:
     name: tomato-live
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/tomato}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:Nikhil@86}
+    url: ${DB_URL}              # no default on purpose: the app refuses to start without it
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     hikari:
-      maximum-pool-size: ${DB_POOL_SIZE:30}
+      maximum-pool-size: ${DB_POOL_SIZE:10}
   jackson:
     property-naming-strategy: SNAKE_CASE
   jpa:
@@ -20,11 +20,11 @@ spring:
     enabled: true
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
+      host: ${REDIS_HOST}
       port: ${REDIS_PORT:6379}
-      # for hosted Redis (Upstash, Redis Cloud), also set:
-      # password: ${REDIS_PASSWORD:}
-      # ssl.enabled: ${REDIS_SSL:false}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:false}
   mvc:
     throw-exception-if-no-handler-found: true
   web:
@@ -45,42 +45,41 @@ management:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:F0nhDitFJ4IvmF1t4OiBK43fU0A2hHEC4/CvubidEwI=}
+    secret: ${JWT_SECRET}
     expiry-minutes: 720
   admin:
-    email: ${ADMIN_EMAIL:admin@tomato.local}
-    password: ${ADMIN_PASSWORD:admin12345}
+    email: ${ADMIN_EMAIL}
+    password: ${ADMIN_PASSWORD}
   orders:
-    # set REQUIRE_PAYMENT=false while testing before Phase 3
     require-payment: ${REQUIRE_PAYMENT:true}
   eval:
-    enabled: ${EVAL_ENABLED:true}
+    enabled: ${EVAL_ENABLED:false}
   payments:
-    webhook-secret: ${WEBHOOK_SECRET:whsec_aiopen_r2_test}
+    webhook-secret: ${WEBHOOK_SECRET:whsec_aiopen_r2_test}   # public value from the brief, not a real secret
     tolerance-seconds: 300
-  dispatch:
-    radius-km: 5
-    offer-ttl-seconds: 30
-    workers: 4                  # 0 disables the worker threads (useful in tests)
-    candidate-limit: 25
-    reconcile-interval-ms: 3000
-  location:
-    offline-after-seconds: 60
   tracking:
     speed-kmh: 20
     road-factor: 1.3
     handover-seconds: 120
     stream-timeout-minutes: 60
     heartbeat-ms: 15000
+  dispatch:
+    radius-km: 5
+    offer-ttl-seconds: 30
+    workers: 4
+    candidate-limit: 25
+    reconcile-interval-ms: 3000
+  location:
+    offline-after-seconds: 60
   support:
     llm:
-      api-key: ${ANTHROPIC_API_KEY:}        # empty = rules-only mode
+      api-key: ${ANTHROPIC_API_KEY:}
       base-url: https://api.anthropic.com
       model: ${SUPPORT_MODEL:claude-haiku-5-5}
       max-tokens: 500
       timeout-seconds: 20
       max-tool-rounds: 4
-    delay: # seconds; each stage has its own limit
+    delay:
       sla-seconds: ${DELAY_SLA_SECONDS:2700}
       payment-seconds: ${DELAY_PAYMENT_SECONDS:300}
       preparation-seconds: ${DELAY_PREPARATION_SECONDS:1200}
