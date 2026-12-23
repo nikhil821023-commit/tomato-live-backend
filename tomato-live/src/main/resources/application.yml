@@ -55,7 +55,7 @@ app:
   eval:
     enabled: ${EVAL_ENABLED:false}
   payments:
-    webhook-secret: ${WEBHOOK_SECRET:whsec_aiopen_r2_test}   # public value from the brief, not a real secret
+    webhook-secret: ${WEBHOOK_SECRET}  # public value from the brief, not a real secret
     tolerance-seconds: 300
   tracking:
     speed-kmh: 20

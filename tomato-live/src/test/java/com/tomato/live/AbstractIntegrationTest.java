@@ -34,7 +34,13 @@ import java.util.concurrent.TimeUnit;
 @SpringBootTest(properties = {
         "app.dispatch.workers=0",
         "app.eval.enabled=false",
-        "app.support.llm.api-key="
+        "app.support.llm.api-key=",
+
+        // Test-only credentials
+        "app.jwt.secret=test-secret-at-least-32-characters-long",
+        "app.admin.email=admin@test.local",
+        "app.admin.password=test-admin-password",
+        "app.payments.webhook-secret=test-webhook-secret"
 })
 public abstract class AbstractIntegrationTest {
 

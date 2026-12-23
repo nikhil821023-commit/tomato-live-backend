@@ -3,8 +3,8 @@ spring:
     redis:
       password: ${REDIS_PASSWORD:}
       ssl:
-        enabled: ${REDIS_SSL:true}
+        enabled: ${REDIS_SSL:false}
 
 app:
   eval:
-    enabled: ${EVAL_ENABLED:true}
+    enabled: ${EVAL_ENABLED:false}

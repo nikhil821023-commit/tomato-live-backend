@@ -1,7 +1,22 @@
+# Maven
 target/
+
+# IDE
 .idea/
 *.iml
 .vscode/
+
+# Environment files and secrets
 .env
+.env.*
+*.env
+*.env.*
+
+# Local application configuration
+src/main/resources/application-local.yml
+
+# Node.js
 node_modules/
+
+# Logs
 *.log
