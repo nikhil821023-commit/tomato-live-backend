@@ -13,6 +13,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import com.tomato.live.auth.AuthUser;
+import com.tomato.live.auth.Role;
+import com.tomato.live.orders.OrderDtos.StatusRequest;
+import com.tomato.live.orders.OrderService;
+import com.tomato.live.orders.OrderStatus;
+
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -21,6 +27,10 @@ class DispatchRaceTest extends AbstractIntegrationTest {
 
     @Autowired DispatchService dispatcher;
     @Autowired OfferService offers;
+    @Autowired OrderService orderService;
+
+    private final AuthUser admin = new AuthUser(UUID.randomUUID(), Role.ADMIN);
+
 
     private String tryAccept(UUID rider, UUID offer) {
         try {
@@ -181,7 +191,109 @@ class DispatchRaceTest extends AbstractIntegrationTest {
                 + "AND d.status = 'ACCEPTED')")).isZero();
     }
 
+
+    @Test
+    void delivering_an_assigned_order_releases_rider_capacity() {
+        UUID rest = restaurant(22.5690, 88.3590);
+        UUID cust = customer(22.58, 88.37);
+        UUID rider = rider(22.5700, 88.3600, 2);
+        UUID order = insertOrder(cust, rest, "READY", true);
+
+        UUID offer = insertOffer(order, rider, "ACCEPTED", IN_30S);
+
+        jdbc.update(
+                "UPDATE orders SET rider_id = ? WHERE id = ?",
+                rider, order
+        );
+        jdbc.update(
+                "UPDATE users SET active_load = 1 WHERE id = ?",
+                rider
+        );
+
+        orderService.changeStatus(
+                admin, order,
+                new StatusRequest(OrderStatus.PICKED_UP, "Test pickup")
+        );
+
+        orderService.changeStatus(
+                admin, order,
+                new StatusRequest(OrderStatus.DELIVERED, "Test delivery")
+        );
+
+        assertThat(count(
+                "SELECT active_load FROM users WHERE id = ?", rider
+        )).isZero();
+
+        assertThat(jdbc.queryForObject(
+                "SELECT status FROM orders WHERE id = ?",
+                String.class, order
+        )).isEqualTo("DELIVERED");
+    }
+
+    @Test
+    void cancelling_an_assigned_order_releases_rider_capacity() {
+        UUID rest = restaurant(22.5690, 88.3590);
+        UUID cust = customer(22.58, 88.37);
+        UUID rider = rider(22.5700, 88.3600, 2);
+        UUID order = insertOrder(cust, rest, "READY", true);
+
+        insertOffer(order, rider, "ACCEPTED", IN_30S);
+
+        jdbc.update(
+                "UPDATE orders SET rider_id = ? WHERE id = ?",
+                rider, order
+        );
+        jdbc.update(
+                "UPDATE users SET active_load = 1 WHERE id = ?",
+                rider
+        );
+
+        orderService.changeStatus(
+                admin, order,
+                new StatusRequest(OrderStatus.CANCELLED, "Test cancellation")
+        );
+
+        assertThat(count(
+                "SELECT active_load FROM users WHERE id = ?", rider
+        )).isZero();
+
+        assertThat(jdbc.queryForObject(
+                "SELECT status FROM orders WHERE id = ?",
+                String.class, order
+        )).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void cancelling_an_unassigned_order_cancels_pending_offer_without_releasing_capacity() {
+        UUID rest = restaurant(22.5690, 88.3590);
+        UUID cust = customer(22.58, 88.37);
+        UUID rider = rider(22.5700, 88.3600, 2);
+        UUID order = insertOrder(cust, rest, "READY", true);
+
+        UUID offer = insertOffer(order, rider, "PENDING", IN_30S);
+
+        orderService.changeStatus(
+                admin, order,
+                new StatusRequest(OrderStatus.CANCELLED, "Test cancellation")
+        );
+
+        assertThat(count(
+                "SELECT active_load FROM users WHERE id = ?", rider
+        )).isZero();
+
+        assertThat(jdbc.queryForObject(
+                "SELECT status FROM dispatch_offers WHERE id = ?",
+                String.class, offer
+        )).isEqualTo("CANCELLED");
+
+        assertThat(jdbc.queryForObject(
+                "SELECT rider_id FROM orders WHERE id = ?",
+                UUID.class, order
+        )).isNull();
+    }
+
     private int assigned() {
         return count("SELECT count(*) FROM orders WHERE rider_id IS NOT NULL");
     }
+
 }
