@@ -40,22 +40,44 @@ const orders = new Map();       // orderId -> { readyAt, assignedAt, deliveredAt
 const acceptedBy = new Map();   // orderId -> Set(riderId) for every accept that returned 200
 let running = true;
 
-async function api(method, path, { token, body, raw, headers } = {}) {
+
+async function api(method, path, { token, body, raw, headers, timeoutMs = 30000 } = {}) {
   const h = { ...(headers || {}) };
   if (token) h.Authorization = `Bearer ${token}`;
   let payload;
   if (raw !== undefined) payload = raw;
-  else if (body !== undefined) { payload = JSON.stringify(body); h['Content-Type'] = 'application/json'; }
+  else if (body !== undefined) {
+    payload = JSON.stringify(body);
+    h['Content-Type'] = 'application/json';
+  }
+
   const key = `${method} ${path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id')}`;
+
   try {
-    const res = await fetch(cfg.base + path, { method, headers: h, body: payload, signal: AbortSignal.timeout(15000) });
-    const text = await res.text();
+    const res = await fetch(cfg.base + path, {
+      method,
+      headers: h,
+      body: payload,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    const responseText = await res.text();
     let json = null;
-    try { json = JSON.parse(text); } catch { /* not JSON */ }
-    stats.http[`${key} ${res.status}`] = (stats.http[`${key} ${res.status}`] || 0) + 1;
+    try {
+      json = JSON.parse(responseText);
+    } catch {
+      // Not JSON
+    }
+
+    stats.http[`${key} ${res.status}`] =
+      (stats.http[`${key} ${res.status}`] || 0) + 1;
+
     return { status: res.status, json };
-  } catch {
-    stats.http[`${key} NETWORK_ERROR`] = (stats.http[`${key} NETWORK_ERROR`] || 0) + 1;
+  } catch (err) {
+    console.error(`NETWORK ERROR ${method} ${path}:`, err?.name, err?.message);
+    stats.http[`${key} NETWORK_ERROR`] =
+      (stats.http[`${key} NETWORK_ERROR`] || 0) + 1;
+
     return { status: 0, json: null };
   }
 }
@@ -204,17 +226,50 @@ async function runOrder(i, actors) {
   else stats.failed++;
 }
 
+
 async function main() {
   console.log(`Simulating ${cfg.orders} orders and ${cfg.riders} riders over ${cfg.durationMs / 1000}s against ${cfg.base}`);
 
-  const health = await api('GET', '/actuator/health');
-  if (health.status !== 200) { console.error('Server is not healthy:', health.status); process.exit(2); }
+  // Wait for the server to become healthy (up to approximately 90 seconds)
+  let healthy = false;
 
+  for (let i = 0; i < 18 && !healthy; i++) {
+    const health = await api('GET', '/actuator/health', {
+      timeoutMs: 10000,
+    });
+
+    healthy = health.status === 200;
+
+    if (!healthy) {
+      console.log(`Waiting for server health... ${i + 1}/18`);
+      await sleep(5000);
+    }
+  }
+
+  if (!healthy) {
+    console.error('Server did not become healthy');
+    process.exit(2);
+  }
+
+  // Create test actors
   const a = await api('POST', '/api/eval/actors', {
-    body: { riders: cfg.riders, restaurants: cfg.restaurants, customers: cfg.customers, near: cfg.center, rider_capacity: cfg.capacity },
+    timeoutMs: 90000,
+    body: {
+      riders: cfg.riders,
+      restaurants: cfg.restaurants,
+      customers: cfg.customers,
+      near: cfg.center,
+      rider_capacity: cfg.capacity,
+    },
   });
-  if (a.status !== 200) { console.error('Eval hook failed (is EVAL_ENABLED=true?):', a.status, a.json); process.exit(2); }
+
+  if (a.status !== 200) {
+    console.error('Eval hook failed (is EVAL_ENABLED=true?):', a.status, a.json);
+    process.exit(2);
+  }
+
   const actors = a.json;
+
 
   const login = await api('POST', '/api/auth/login', { body: cfg.admin });
   const adminToken = login.json?.token;
