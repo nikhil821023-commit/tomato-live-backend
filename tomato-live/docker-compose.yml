@@ -4,13 +4,13 @@ services:
     environment:
       POSTGRES_DB: tomato
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Nikhil@86
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres d tomato"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tomato"]
       interval: 5s
       timeout: 3s
       retries: 10
