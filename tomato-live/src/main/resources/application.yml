@@ -8,7 +8,7 @@ spring:
   application:
     name: tomato-live
   datasource:
-    url: ${DB_URL}              # no default on purpose: the app refuses to start without it
+    url: ${DB_URL}              
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     hikari:
@@ -64,8 +64,7 @@ app:
   eval:
     enabled: ${EVAL_ENABLED:false}
   payments:
-    webhook-secret: ${WEBHOOK_SECRET}  # public value from the brief, not a real secret
-    tolerance-seconds: 300
+    webhook-secret: ${WEBHOOK_SECRET} 
   tracking:
     speed-kmh: 20
     road-factor: 1.3
